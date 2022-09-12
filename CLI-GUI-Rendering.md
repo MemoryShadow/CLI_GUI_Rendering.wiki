@@ -1,4 +1,4 @@
-# Welcome to the CLI_GUI_Rendering wiki!
+# CLI GUI Rendering
 
 ## 接口与调用
 
@@ -14,7 +14,9 @@
 |---|---|---|
 |[Paint_layer](#Paint_layer "点击访问详解")|struct|中文称谓(在注释中):绘制层 其中储存了有关于本层的绘制信息,可以在相关控制函数的帮助下移动或者绘制新的信息|
 |[Window_layer](#Window_layer "点击访问详解")|struct|中文称谓(在注释中):窗口层 其中标记了一个"界面",不可储存数据,但是可以拥有多个绘制层|
-|[MoveDirection](#MoveDirection "点击访问详解")|enum|中文称谓(在注释中):移动方向 在使用[layer_Move](#layer_Move "点击前往")时可以作为第二参数填入,不同方向可以用\|符号进行隔开同时提交|
+|[Event](#Event "点击访问详解")|struct|中文称谓(在注释中):事件结构 在事件中会传入回调函数的结构|
+|[_Layer_Flag](#_Layer_Flag "点击访问详解")|enum|中文称谓(在注释中):层选项 创建新的层时可用于配置, 不同值可以用\|符号进行隔开同时提交|
+|[EventTypes](#EventTypes "点击访问详解")|enum|中文称谓(在注释中):事件类型 当发生事件时会包含在事件类型当中|
 
 #### Paint_layer
 
@@ -48,19 +50,62 @@ typedef struct Paint_layer Window_layer;
 
 </details>
 
-#### MoveDirection
+#### Event
 
 <details>
 <summary>声明结构</summary>
 
 ```C
-enum MoveDirection
+typedef struct
 {
-    Up = 1,
-    Down = 2,
-    Left = 4,
-    Right = 8
-};
+    // 事件类型
+    EventTypes type;
+    // 事件触发的层
+    struct _Layer *layer;
+    unsigned layer_index;
+    // 事件触发的位置
+    COORD position;
+    // 事件触发的值
+    struct {
+        // 碰撞事件的值
+        CHAR *old;
+        CHAR *new;
+    } P_value;
+} Event;
+```
+
+</details>
+
+#### _Layer_Flag
+
+<details>
+<summary>声明结构</summary>
+
+```C
+typedef enum
+{
+    // 用于标识此层的属性,1为窗口层,0为绘制层
+    Attributes = 1, // (0000 0001)
+    // "不再更新" 选项,设置为1将预渲染此层数据,并置于底层用于加快渲染,设置为0将渲染此层,默认为0
+    NotUpdate = 2,  // (0000 0010)
+    // "不要渲染" 选项,设置为1将不渲染此层数据,用于加快渲染,设置为0将渲染此层,默认为0
+    NotRender = 4,  // (0000 0100)
+} _Layer_Flag;
+```
+
+</details>
+
+#### EventTypes
+
+<details>
+<summary>声明结构</summary>
+
+```C
+typedef enum
+{
+    // 碰撞事件
+    Collision = 1,  // (0000 0001)
+} EventTypes;
 ```
 
 </details>
